@@ -4,14 +4,12 @@ public final class Compressor {
     internal let handle: OpaquePointer
 
     public init(
-        level: Int = -1,
+        level: CompressionLevel = .default,
     ) {
         // NOTE: libdeflate_alloc_compressor returns NULL under 2 circumstances:
         //        - invalid compression level
         //        - out of memory
-        precondition((-1...12).contains(level), "Compression level must be between -1 and 12")
-
-        guard let handle = libdeflate_alloc_compressor(Int32(level)) else {
+        guard let handle = libdeflate_alloc_compressor(level.libdeflateLevel) else {
             fatalError("Failed to allocate compressor")
         }
 
