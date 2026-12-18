@@ -1,7 +1,7 @@
 internal import CLibdeflate
 
 public final class Decompressor {
-    internal let handle: OpaquePointer
+    private let handle: OpaquePointer
 
     public init() {
         // NOTE: libdeflate_alloc_decompressor returns NULL for out of memory
@@ -14,5 +14,38 @@ public final class Decompressor {
 
     deinit {
         libdeflate_free_decompressor(handle)
+    }
+
+    public func decompress(
+        _ input: Span<UInt8>,
+        into output: inout MutableSpan<UInt8>,
+        format: CompressionFormat,
+    ) throws(DecompressionError) -> Int {
+        var bytesWritten = 0
+
+        let result = input.withUnsafeBytes { inputBuffer in
+            output.withUnsafeMutableBytes { outputBuffer in
+                format.decompress(
+                    handle,
+                    input: inputBuffer,
+                    output: outputBuffer,
+                    bytesWritten: &bytesWritten,
+                )
+            }
+        }
+
+        switch result {
+        case LIBDEFLATE_SUCCESS:
+            return bytesWritten
+
+        case LIBDEFLATE_BAD_DATA:
+            throw .badData
+
+        case LIBDEFLATE_INSUFFICIENT_SPACE:
+            throw .insufficientSpace
+
+        default:
+            fatalError("Unexpected decompression result: \(result)")
+        }
     }
 }
