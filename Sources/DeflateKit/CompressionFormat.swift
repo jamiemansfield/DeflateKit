@@ -51,7 +51,7 @@ extension CompressionFormat {
         _ decompressor: OpaquePointer,
         input inputBuffer: UnsafeRawBufferPointer,
         output outputBuffer: UnsafeMutableRawBufferPointer,
-        bytesWritten: UnsafeMutablePointer<Int>,
+        bytesWritten: UnsafeMutablePointer<Int>?,
     ) -> libdeflate_result {
         switch self {
         case .deflate:
